@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #6366F1;
+  --color-primary-hover: #4F46E5;
+  --color-bg-base: #0F172A;
+  --color-bg-elevated: #1E293B;
+  --color-bg-surface: #334155;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-border: rgba(255, 255, 255, 0.1);
+}
+
+html.light {
+  --color-bg-base: #F8FAFC;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-surface: #F1F5F9;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-border: rgba(0, 0, 0, 0.1);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--color-bg-base);
+  color: var(--color-text-primary);
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-slate-800/80 backdrop-blur-xl border border-white/10 rounded-2xl;
+    @apply transition-all duration-200;
+  }
+  
+  .glass-card-hover {
+    @apply glass-card hover:border-white/20 hover:shadow-xl cursor-pointer;
+  }
+  
+  .btn-primary {
+    @apply px-6 py-2.5 bg-indigo-500 hover:bg-indigo-600;
+    @apply text-white font-medium rounded-xl;
+    @apply shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/30;
+    @apply transition-all duration-200 cursor-pointer;
+  }
+  
+  .btn-secondary {
+    @apply px-6 py-2.5 bg-slate-700 hover:bg-slate-600;
+    @apply text-slate-200 font-medium rounded-xl;
+    @apply border border-white/10 hover:border-white/20;
+    @apply transition-all duration-200 cursor-pointer;
+  }
+  
+  .btn-ghost {
+    @apply px-4 py-2 text-slate-400 hover:text-slate-200;
+    @apply hover:bg-slate-700/50 rounded-lg;
+    @apply transition-all duration-200 cursor-pointer;
+  }
+  
+  .btn-icon {
+    @apply p-2.5 text-slate-400 hover:text-indigo-400;
+    @apply hover:bg-indigo-500/10 rounded-xl;
+    @apply transition-all duration-200 cursor-pointer;
+  }
+  
+  .input-glass {
+    @apply w-full px-4 py-3 bg-slate-800/50;
+    @apply border border-white/10 rounded-xl;
+    @apply text-slate-100 placeholder-slate-500;
+    @apply focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20;
+    @apply transition-all duration-200 outline-none;
+  }
+  
+  .sidebar-item {
+    @apply flex items-center gap-3 px-4 py-2.5 rounded-xl;
+    @apply text-slate-400 hover:text-slate-100 hover:bg-slate-700/50;
+    @apply transition-all duration-200 cursor-pointer;
+  }
+  
+  .sidebar-item.active {
+    @apply bg-indigo-500/20 text-indigo-300;
+  }
+  
+  .tag-item {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium;
+    @apply border transition-all duration-200;
+  }
+}
+
+.dropdown-enter-active,
+.dropdown-leave-active {
+  transition: all 0.15s ease-out;
+}
+
+.dropdown-enter-from,
+.dropdown-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.el-message-box {
+  --el-messagebox-title-color: var(--color-text-primary);
+  --el-messagebox-content-color: var(--color-text-secondary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}

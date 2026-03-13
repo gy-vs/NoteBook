@@ -1,0 +1,34 @@
+server:
+  port: 9999
+
+spring:
+  application:
+    name: notebook-backend
+  datasource:
+    url: jdbc:sqlite:${DATABASE_PATH:./data/notebook.db}
+    driver-class-name: org.sqlite.JDBC
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    root: warn
+    com.notebook: info
+
+jwt:
+  secret: ${JWT_SECRET:notebook-jwt-secret-key-2026-must-be-at-least-256-bits}
+  expiration: ${JWT_EXPIRATION:86400000}

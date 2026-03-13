@@ -1,0 +1,55 @@
+services:
+  # 后端服务 - Spring Boot
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: notebook-backend
+    ports:
+      - "9999:9999"
+    volumes:
+      - notebook-data:/app/data
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DATABASE_PATH=/app/data/notebook.db
+      - TZ=Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9999/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  # 前端服务 - Vue + Nginx
+  frontend-user:
+    build:
+      context: ./frontend-user
+      dockerfile: Dockerfile
+    container_name: notebook-frontend
+    ports:
+      - "8080:80"
+    environment:
+      - TZ=Asia/Shanghai
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  notebook-data:
+    driver: local
+
+# ╔════════════════════════════════════════════════════════════╗
+# ║                    NoteBook 启动指南                        ║
+# ╠════════════════════════════════════════════════════════════╣
+# ║  启动命令:  docker compose up -d                           ║
+# ║  查看日志:  docker compose logs -f                         ║
+# ║  停止服务:  docker compose down                            ║
+# ╠════════════════════════════════════════════════════════════╣
+# ║  访问地址:                                                  ║
+# ║    Frontend: http://localhost:8080                         ║
+# ║    Backend:  http://localhost:9999/api                     ║
+# ╠════════════════════════════════════════════════════════════╣
+# ║  默认账号:  user / 123456                                   ║
+# ╚════════════════════════════════════════════════════════════╝
