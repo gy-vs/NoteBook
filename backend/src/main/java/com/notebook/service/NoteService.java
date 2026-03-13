@@ -36,6 +36,7 @@ public class NoteService {
         LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<>();
         
         wrapper.eq(Note::getIsDeleted, false);
+        wrapper.eq(Note::getIsPrivate, false);
         
         if (query.getCategoryId() != null) {
             wrapper.eq(Note::getCategoryId, query.getCategoryId());

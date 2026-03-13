@@ -49,6 +49,12 @@ const routes = [
         path: 'note/:id',
         name: 'EditNote',
         component: () => import('@/views/NoteEdit.vue')
+      },
+      {
+        path: 'private',
+        name: 'Private',
+        component: () => import('@/views/PrivateNotes.vue'),
+        meta: { private: true }
       }
     ]
   }

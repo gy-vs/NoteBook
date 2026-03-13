@@ -23,31 +23,34 @@ public interface NoteMapper extends BaseMapper<Note> {
     })
     Note selectDetailById(Long id);
     
-    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0")
+    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_private = 0")
     Integer countTotal();
     
-    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_favorited = 1")
+    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_private = 0 AND is_favorited = 1")
     Integer countFavorited();
     
-    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_archived = 1")
+    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_private = 0 AND is_archived = 1")
     Integer countArchived();
     
     @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 1")
     Integer countDeleted();
     
-    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND strftime('%Y-%m-%d', created_at) = strftime('%Y-%m-%d', 'now', 'localtime')")
+    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_private = 0 AND strftime('%Y-%m-%d', created_at) = strftime('%Y-%m-%d', 'now', 'localtime')")
     Integer countTodayCreated();
     
-    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND strftime('%Y-%m-%d', updated_at) = strftime('%Y-%m-%d', 'now', 'localtime')")
+    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_private = 0 AND strftime('%Y-%m-%d', updated_at) = strftime('%Y-%m-%d', 'now', 'localtime')")
     Integer countTodayUpdated();
     
     @Select("SELECT category_id, COUNT(*) as count FROM note " +
-            "WHERE is_deleted = 0 AND category_id IS NOT NULL " +
+            "WHERE is_deleted = 0 AND is_private = 0 AND category_id IS NOT NULL " +
             "GROUP BY category_id")
     List<Map<String, Object>> countByCategory();
     
     @Select("SELECT strftime('%Y-%m-%d', created_at) as date, COUNT(*) as count FROM note " +
-            "WHERE is_deleted = 0 AND strftime('%Y-%m-%d', created_at) >= #{startDate} " +
+            "WHERE is_deleted = 0 AND is_private = 0 AND strftime('%Y-%m-%d', created_at) >= #{startDate} " +
             "GROUP BY strftime('%Y-%m-%d', created_at) ORDER BY date ASC")
     List<Map<String, Object>> countByDateRange(@Param("startDate") String startDate);
+    
+    @Select("SELECT COUNT(*) FROM note WHERE is_deleted = 0 AND is_private = 1")
+    Integer countPrivate();
 }

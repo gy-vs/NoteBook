@@ -49,3 +49,13 @@ export const statsApi = {
   tag: () => request.get('/stats/tag'),
   trend: (days = 7) => request.get('/stats/trend', { params: { days } })
 }
+
+export const privateApi = {
+  hasPassword: () => request.get('/private/has-password'),
+  verifyPassword: (password) => request.post('/private/verify', { password }),
+  setPassword: (password) => request.post('/private/password', { password }),
+  resetAttempts: () => request.put('/private/reset-attempts'),
+  addToPrivate: (id) => request.put(`/private/notes/${id}/add`),
+  removeFromPrivate: (id) => request.put(`/private/notes/${id}/remove`),
+  getPrivateNotes: () => request.get('/private/notes')
+}

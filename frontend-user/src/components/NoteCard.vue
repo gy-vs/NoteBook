@@ -34,6 +34,14 @@
           </button>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item v-if="!note.isPrivate && !isPrivateView" command="addPrivate">
+                <LockKeyhole class="w-4 h-4 mr-2" />
+                添加到私密日记
+              </el-dropdown-item>
+              <el-dropdown-item v-if="isPrivateView" command="removePrivate">
+                <Unlock class="w-4 h-4 mr-2" />
+                移出私密日记
+              </el-dropdown-item>
               <el-dropdown-item command="archive">
                 <Archive class="w-4 h-4 mr-2" />
                 {{ note.isArchived ? '取消归档' : '归档' }}
@@ -82,7 +90,7 @@
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-cn'
-import { Star, Pin, MoreHorizontal, Archive, Trash2 } from 'lucide-vue-next'
+import { Star, Pin, MoreHorizontal, Archive, Trash2, LockKeyhole, Unlock } from 'lucide-vue-next'
 
 dayjs.extend(relativeTime)
 dayjs.locale('zh-cn')
@@ -91,10 +99,14 @@ defineProps({
   note: {
     type: Object,
     required: true
+  },
+  isPrivateView: {
+    type: Boolean,
+    default: false
   }
 })
 
-const emit = defineEmits(['click', 'toggleFavorite', 'togglePin', 'archive', 'delete'])
+const emit = defineEmits(['click', 'toggleFavorite', 'togglePin', 'archive', 'delete', 'addPrivate', 'removePrivate'])
 
 function formatTime(time) {
   return dayjs(time).fromNow()
