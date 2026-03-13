@@ -53,6 +53,13 @@
         <span class="flex-1">回收站</span>
         <span class="text-xs text-slate-500">{{ stats.deleted || 0 }}</span>
       </router-link>
+      
+      <div @click="handlePrivateClick" class="sidebar-item cursor-pointer" :class="{ active: route.path === '/private' }">
+        <LockKeyhole class="w-5 h-5" />
+        <span class="flex-1">私密日记</span>
+        <span v-if="privateStore.isVerified" class="text-xs text-slate-500">{{ privateStore.privateCount }}</span>
+        <span v-else class="text-xs text-amber-500">🔒</span>
+      </div>
 
       <div class="pt-4 pb-2">
         <div class="flex items-center justify-between px-2">
@@ -148,10 +155,11 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useNoteStore } from '@/stores/note'
 import { useAuthStore } from '@/stores/auth'
+import { usePrivateStore } from '@/stores/private'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { 
   BookOpen, Search, Plus, FileText, Star, Archive, Trash2, 
-  Pencil, BarChart3, User as UserIcon, LogOut 
+  Pencil, BarChart3, User as UserIcon, LogOut, LockKeyhole
 } from 'lucide-vue-next'
 import CategoryDialog from './CategoryDialog.vue'
 import TagDialog from './TagDialog.vue'
@@ -160,6 +168,7 @@ const route = useRoute()
 const router = useRouter()
 const noteStore = useNoteStore()
 const authStore = useAuthStore()
+const privateStore = usePrivateStore()
 
 const keyword = ref('')
 const showCategoryDialog = ref(false)
@@ -170,14 +179,6 @@ const currentCategoryId = ref(null)
 const currentTagId = ref(null)
 
 const stats = computed(() => noteStore.stats)
-
-onMounted(async () => {
-  await Promise.all([
-    noteStore.fetchCategories(),
-    noteStore.fetchTags(),
-    noteStore.fetchStats()
-  ])
-})
 
 function handleSearch() {
   router.push({ path: '/notes', query: { keyword: keyword.value } })
@@ -220,4 +221,30 @@ async function handleLogout() {
     if (e !== 'cancel') console.error(e)
   }
 }
+
+async function handlePrivateClick() {
+  await privateStore.checkHasPassword()
+  
+  if (privateStore.isLocked) {
+    privateStore.openPasswordDialog('verify')
+    return
+  }
+  
+  if (!privateStore.hasPassword) {
+    privateStore.openPasswordDialog('set')
+  } else if (!privateStore.isVerified) {
+    privateStore.openPasswordDialog('verify')
+  } else {
+    router.push('/private')
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([
+    noteStore.fetchCategories(),
+    noteStore.fetchTags(),
+    noteStore.fetchStats(),
+    privateStore.checkHasPassword()
+  ])
+})
 </script>

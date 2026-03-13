@@ -48,6 +48,7 @@
         @togglePin="handleTogglePin(note)"
         @archive="handleArchive(note)"
         @delete="handleDelete(note)"
+        @addPrivate="handleAddPrivate(note)"
       />
     </div>
 
@@ -67,12 +68,14 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useNoteStore } from '@/stores/note'
+import { usePrivateStore } from '@/stores/private'
 import { noteApi } from '@/api'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { FileText, Plus } from 'lucide-vue-next'
 import NoteCard from '@/components/NoteCard.vue'
 
 const noteStore = useNoteStore()
+const privateStore = usePrivateStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -169,6 +172,39 @@ async function handleDelete(note) {
     fetchNotes()
     noteStore.fetchStats()
     noteStore.fetchCategories()
+  } catch (e) {
+    if (e !== 'cancel') console.error(e)
+  }
+}
+
+async function handleAddPrivate(note) {
+  try {
+    await ElMessageBox.confirm('确定要将这篇笔记添加到私密日记吗？', '提示', {
+      type: 'warning'
+    })
+    
+    // 检查是否已设置密码
+    await privateStore.checkHasPassword()
+    
+    if (!privateStore.hasPassword) {
+      // 没有密码，先让用户设置密码
+      privateStore.openPasswordDialog('set')
+      // 可以考虑在密码设置成功后自动添加，但这里简化处理
+      ElMessage.warning('请先设置私密日记密码')
+      return
+    }
+    
+    if (!privateStore.isVerified) {
+      privateStore.openPasswordDialog('verify')
+      ElMessage.warning('请先验证私密日记密码')
+      return
+    }
+    
+    const success = await privateStore.addToPrivate(note.id)
+    if (success) {
+      note.isPrivate = true
+      fetchNotes() // 刷新列表，私密笔记将不显示在全部笔记中
+    }
   } catch (e) {
     if (e !== 'cancel') console.error(e)
   }

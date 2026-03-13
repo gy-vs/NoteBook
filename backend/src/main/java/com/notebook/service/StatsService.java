@@ -37,6 +37,7 @@ public class StatsService {
         stats.put("deleted", noteMapper.countDeleted());
         stats.put("todayCreated", noteMapper.countTodayCreated());
         stats.put("todayUpdated", noteMapper.countTodayUpdated());
+        stats.put("private", noteMapper.countPrivate());
         return stats;
     }
     

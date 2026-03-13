@@ -27,6 +27,8 @@ public class Note {
     
     private Boolean isDeleted;
     
+    private Boolean isPrivate;
+    
     private LocalDateTime deletedAt;
     
     @TableField(fill = FieldFill.INSERT)

@@ -37,10 +37,22 @@ CREATE TABLE IF NOT EXISTS note (
     is_favorited INTEGER DEFAULT 0,
     is_archived INTEGER DEFAULT 0,
     is_deleted INTEGER DEFAULT 0,
+    is_private INTEGER DEFAULT 0,
     deleted_at DATETIME,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE SET NULL
+);
+
+-- 私密日记设置表
+CREATE TABLE IF NOT EXISTS private_setting (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    password VARCHAR(100) NOT NULL,
+    failed_attempts INTEGER DEFAULT 0,
+    last_failed_at DATETIME,
+    is_locked INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 笔记-标签关联表
