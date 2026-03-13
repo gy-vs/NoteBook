@@ -31,6 +31,7 @@ export const noteApi = {
   togglePin: (id) => request.put(`/notes/${id}/pin`),
   toggleFavorite: (id) => request.put(`/notes/${id}/favorite`),
   toggleArchive: (id) => request.put(`/notes/${id}/archive`),
+  togglePrivate: (id) => request.put(`/notes/${id}/private`),
   moveCategory: (id, categoryId) => request.put(`/notes/${id}/category`, { categoryId }),
   batchMove: (ids, categoryId) => request.post('/notes/batch/move', { ids, categoryId }),
   batchArchive: (ids) => request.post('/notes/batch/archive', ids)
@@ -48,4 +49,12 @@ export const statsApi = {
   category: () => request.get('/stats/category'),
   tag: () => request.get('/stats/tag'),
   trend: (days = 7) => request.get('/stats/trend', { params: { days } })
+}
+
+export const privateApi = {
+  verifyPassword: (password) => request.post('/private/verify', { password }),
+  listNotes: (params) => request.get('/private/notes', { params }),
+  togglePrivate: (id) => request.put(`/private/notes/${id}/private`),
+  getConfig: () => request.get('/private/config'),
+  unlock: (newPassword) => request.post('/private/unlock', { newPassword })
 }

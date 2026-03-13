@@ -48,6 +48,7 @@
         @togglePin="handleTogglePin(note)"
         @archive="handleArchive(note)"
         @delete="handleDelete(note)"
+        @togglePrivate="handleTogglePrivate(note)"
       />
     </div>
 
@@ -169,6 +170,19 @@ async function handleDelete(note) {
     fetchNotes()
     noteStore.fetchStats()
     noteStore.fetchCategories()
+  } catch (e) {
+    if (e !== 'cancel') console.error(e)
+  }
+}
+
+async function handleTogglePrivate(note) {
+  try {
+    await ElMessageBox.confirm('确定要将这篇笔记添加到私密日记吗？', '提示', {
+      type: 'warning'
+    })
+    await noteApi.togglePrivate(note.id)
+    ElMessage.success('已添加到私密日记')
+    fetchNotes()
   } catch (e) {
     if (e !== 'cancel') console.error(e)
   }
