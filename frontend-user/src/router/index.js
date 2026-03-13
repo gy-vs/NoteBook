@@ -36,6 +36,11 @@ const routes = [
         component: () => import('@/views/TrashList.vue')
       },
       {
+        path: 'private',
+        name: 'Private',
+        component: () => import('@/views/PrivateNoteList.vue')
+      },
+      {
         path: 'stats',
         name: 'Stats',
         component: () => import('@/views/StatsView.vue')

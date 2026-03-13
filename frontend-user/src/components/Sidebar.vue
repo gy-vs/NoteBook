@@ -53,6 +53,12 @@
         <span class="flex-1">回收站</span>
         <span class="text-xs text-slate-500">{{ stats.deleted || 0 }}</span>
       </router-link>
+      
+      <router-link to="/private" class="sidebar-item" :class="{ active: route.path === '/private' }">
+        <Lock class="w-5 h-5" />
+        <span class="flex-1">私密日记</span>
+        <span class="text-xs text-slate-500">{{ stats.private || 0 }}</span>
+      </router-link>
 
       <div class="pt-4 pb-2">
         <div class="flex items-center justify-between px-2">
@@ -151,7 +157,7 @@ import { useAuthStore } from '@/stores/auth'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { 
   BookOpen, Search, Plus, FileText, Star, Archive, Trash2, 
-  Pencil, BarChart3, User as UserIcon, LogOut 
+  Pencil, BarChart3, User as UserIcon, LogOut, Lock
 } from 'lucide-vue-next'
 import CategoryDialog from './CategoryDialog.vue'
 import TagDialog from './TagDialog.vue'

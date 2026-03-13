@@ -1,6 +1,7 @@
 package com.notebook.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.notebook.common.PageResult;
@@ -207,5 +208,56 @@ public class NoteService {
                 noteMapper.updateById(note);
             }
         });
+    }
+    
+    @Transactional
+    public Note togglePrivate(Long id) {
+        Note note = noteMapper.selectById(id);
+        if (note == null) {
+            throw new IllegalArgumentException("笔记不存在");
+        }
+        note.setIsPrivate(!note.getIsPrivate());
+        noteMapper.updateById(note);
+        return note;
+    }
+    
+    public PageResult<Note> listPrivate(NoteQueryDTO query) {
+        Page<Note> page = new Page<>(query.getPage(), query.getSize());
+        LambdaQueryWrapper<Note> wrapper = new LambdaQueryWrapper<>();
+        
+        wrapper.eq(Note::getIsDeleted, false)
+               .eq(Note::getIsPrivate, true)
+               .eq(Note::getIsArchived, false);
+        
+        if (StringUtils.hasText(query.getKeyword())) {
+            wrapper.and(w -> w.like(Note::getTitle, query.getKeyword())
+                    .or().like(Note::getContent, query.getKeyword()));
+        }
+        
+        String sortColumn = "updated_at";
+        if ("createdAt".equals(query.getSortBy())) {
+            sortColumn = "created_at";
+        }
+        
+        boolean isAsc = "asc".equalsIgnoreCase(query.getSortOrder());
+        wrapper.last("ORDER BY is_pinned DESC, " + sortColumn + (isAsc ? " ASC" : " DESC"));
+        
+        IPage<Note> result = noteMapper.selectPage(page, wrapper);
+        
+        result.getRecords().forEach(note -> {
+            note.setTags(tagMapper.selectByNoteId(note.getId()));
+        });
+        
+        return PageResult.of(result.getRecords(), result.getTotal(), 
+                result.getCurrent(), result.getSize());
+    }
+    
+    @Transactional
+    public void clearAllPrivate() {
+        LambdaUpdateWrapper<Note> wrapper = new LambdaUpdateWrapper<>();
+        wrapper.eq(Note::getIsPrivate, true)
+               .eq(Note::getIsDeleted, false)
+               .set(Note::getIsPrivate, false);
+        noteMapper.update(null, wrapper);
     }
 }

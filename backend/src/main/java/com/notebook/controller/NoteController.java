@@ -73,6 +73,11 @@ public class NoteController {
         return Result.success(noteService.toggleArchive(id));
     }
     
+    @PutMapping("/{id}/private")
+    public Result<Note> togglePrivate(@PathVariable Long id) {
+        return Result.success(noteService.togglePrivate(id));
+    }
+    
     @PutMapping("/{id}/category")
     public Result<Void> moveCategory(@PathVariable Long id, @RequestBody Map<String, Long> body) {
         noteService.moveCategory(id, body.get("categoryId"));

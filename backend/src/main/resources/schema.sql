@@ -37,10 +37,21 @@ CREATE TABLE IF NOT EXISTS note (
     is_favorited INTEGER DEFAULT 0,
     is_archived INTEGER DEFAULT 0,
     is_deleted INTEGER DEFAULT 0,
+    is_private INTEGER DEFAULT 0,
     deleted_at DATETIME,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE SET NULL
+);
+
+-- 私密日记配置表
+CREATE TABLE IF NOT EXISTS private_config (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    password VARCHAR(100) NOT NULL,
+    failed_attempts INTEGER DEFAULT 0,
+    is_locked INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 笔记-标签关联表
@@ -59,8 +70,13 @@ CREATE INDEX IF NOT EXISTS idx_note_deleted ON note(is_deleted);
 CREATE INDEX IF NOT EXISTS idx_note_pinned ON note(is_pinned);
 CREATE INDEX IF NOT EXISTS idx_note_favorited ON note(is_favorited);
 CREATE INDEX IF NOT EXISTS idx_note_archived ON note(is_archived);
+CREATE INDEX IF NOT EXISTS idx_note_private ON note(is_private);
 CREATE INDEX IF NOT EXISTS idx_note_tag_note ON note_tag(note_id);
 CREATE INDEX IF NOT EXISTS idx_note_tag_tag ON note_tag(tag_id);
+
+-- 插入私密日记默认配置（默认密码: 123456）
+INSERT OR IGNORE INTO private_config (id, password, failed_attempts, is_locked) VALUES 
+(1, '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ842iVTy0g7nqCIci/96h6VrK2R5qO', 0, 0);
 
 -- 插入默认分类和初始化分类
 INSERT OR IGNORE INTO category (id, name, color, icon, sort_order) VALUES 
